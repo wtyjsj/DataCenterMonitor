@@ -18,7 +18,7 @@ DataCenter Monitor 是一套公开开源的数据中心运行监控可视化方�
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                        前端大屏 (index.html)                  │
-│  Vue/ECharts 可视化  ←  REST API  ←  FastAPI 后端服务       │
+│  ECharts 可视化  ←  REST API  ←  FastAPI 后端服务             │
 │                       (FastAPI + SQLAlchemy)                │
 ├─────────────────────────────────────────────────────────────┤
 │                      MySQL 数据库                            │

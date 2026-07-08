@@ -1,13 +1,12 @@
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc
 from datetime import datetime, timezone, timedelta
 import os
 
-from backend.database import get_db, engine
+from backend.database import get_db
 from backend.models import HostDetail, ModDetail, DiskTsar, PrefTsar
 from dotenv import load_dotenv
 
@@ -24,11 +23,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Serve static frontend files directly at root
-frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
-if os.path.isdir(frontend_path):
-    app.mount("/", StaticFiles(directory=frontend_path, html=True), name="static")
 
 
 def bj_now():
@@ -301,6 +295,11 @@ def host_distribution(db: Session = Depends(get_db)):
         "by_model": [{"model": r[0], "count": r[1]} for r in by_model],
         "by_location": [{"location": r[0], "count": r[1]} for r in by_loc],
     }
+
+# Serve static frontend files as fallback after all API routes
+frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
+if os.path.isdir(frontend_path):
+    app.mount("/", StaticFiles(directory=frontend_path, html=True), name="static")
 
 if __name__ == "__main__":
     import uvicorn
