@@ -18,7 +18,9 @@ services:
     command: --default-authentication-plugin=mysql_native_password
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: dc-monitor-backend
     restart: always
     ports:

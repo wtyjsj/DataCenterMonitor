@@ -5,7 +5,6 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc
 from datetime import datetime, timezone, timedelta
-from typing import List, Optional
 import os
 
 from backend.database import get_db, engine
@@ -26,21 +25,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Serve static frontend files
+# Serve static frontend files directly at root
 frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
 if os.path.isdir(frontend_path):
-    app.mount("/static", StaticFiles(directory=frontend_path), name="static")
-
-    @app.get("/")
-    async def serve_index():
-        return FileResponse(os.path.join(frontend_path, "index.html"))
-
-    @app.get("/{full_path:path}")
-    async def serve_frontend(request, full_path: str):
-        file_path = os.path.join(frontend_path, full_path)
-        if full_path and os.path.isfile(file_path):
-            return FileResponse(file_path)
-        return FileResponse(os.path.join(frontend_path, "index.html"))
+    app.mount("/", StaticFiles(directory=frontend_path, html=True), name="static")
 
 
 def bj_now():

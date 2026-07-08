@@ -8,7 +8,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ .
 COPY scripts/ ./scripts/
 COPY frontend/ ./frontend
-COPY ../../Data ./Data
 
 EXPOSE 8000
 
