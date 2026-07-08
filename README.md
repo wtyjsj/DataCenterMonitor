@@ -3,7 +3,7 @@
 DataCenter Monitor 是一套公开开源的数据中心运行监控可视化方案，基于 Data 目录下的静态数据文件进行加工处理，存入 MySQL 后通过前端大屏实时展示。
 
 <p align="center">
-  <img src="public/DataCenter.png" alt="数据中心监控大屏" style="max-width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);">
+  <img src="https://raw.githubusercontent.com/wtyjsj/DataCenterMonitor/main/frontend/public/DataCenter.png" alt="数据中心监控大屏" style="max-width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);">
   <br>
   <em>图：数据中心运行监控大屏效果</em>
 </p>
