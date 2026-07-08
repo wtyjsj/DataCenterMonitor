@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataCenter Monitor - 数据中心运行监控大屏</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="header-left">
+                <h1>数据中心运行监控大屏</h1>
+                <span class="subtitle">DataCenter Monitor</span>
+            </div>
+            <div class="header-center">
+                <div class="kpi-card">
+                    <div class="kpi-label">服务器总数</div>
+                    <div class="kpi-value" id="kpi-hosts">--</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">CPU 使用率</div>
+                    <div class="kpi-value" id="kpi-cpu">--%</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">内存使用</div>
+                    <div class="kpi-value" id="kpi-mem">-- MB</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">磁盘 IOPS</div>
+                    <div class="kpi-value" id="kpi-iops">--</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">网络入流量</div>
+                    <div class="kpi-value" id="kpi-net">-- MB/s</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <span id="clock" class="clock"></span>
+                <span id="data-time" class="data-time"></span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="panel left-panel">
+                <div class="panel-box">
+                    <h3>主机分布</h3>
+                    <div id="chart-host-model" class="chart-container"></div>
+                </div>
+                <div class="panel-box">
+                    <h3>机房分布</h3>
+                    <div id="chart-host-location" class="chart-container"></div>
+                </div>
+                <div class="panel-box">
+                    <h3>CPU 使用率 Top10</h3>
+                    <div id="chart-top-cpu" class="chart-container"></div>
+                </div>
+            </section>
+
+            <section class="panel center-panel">
+                <div class="panel-box large">
+                    <h3>CPU 使用率趋势</h3>
+                    <div id="chart-cpu-trend" class="chart-container large"></div>
+                </div>
+                <div class="panel-box large">
+                    <h3>内存使用趋势</h3>
+                    <div id="chart-mem-trend" class="chart-container large"></div>
+                </div>
+                <div class="panel-box large">
+                    <h3>系统负载趋势</h3>
+                    <div id="chart-load-trend" class="chart-container large"></div>
+                </div>
+            </section>
+
+            <section class="panel right-panel">
+                <div class="panel-box">
+                    <h3>指标类型分布</h3>
+                    <div id="chart-metric-tag" class="chart-container"></div>
+                </div>
+                <div class="panel-box">
+                    <h3>磁盘读写趋势</h3>
+                    <div id="chart-disk-trend" class="chart-container"></div>
+                </div>
+                <div class="panel-box">
+                    <h3>最近数据更新</h3>
+                    <div id="chart-data-range" class="chart-container"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>

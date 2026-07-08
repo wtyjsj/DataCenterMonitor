@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: dc-monitor-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: dc_monitor
+      MYSQL_USER: dcuser
+      MYSQL_PASSWORD: dcpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/01-init.sql
+    command: --default-authentication-plugin=mysql_native_password
+
+  backend:
+    build: ./backend
+    container_name: dc-monitor-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: mysql+pymysql://dcuser:dcpass@mysql:3306/dc_monitor
+    depends_on:
+      - mysql
+    volumes:
+      - ../Data:/app/Data:ro
+
+volumes:
+  mysql_data:
