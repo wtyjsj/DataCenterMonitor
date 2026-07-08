@@ -22,6 +22,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from backend.models import HostDetail, ModDetail, DiskTsar, PrefTsar, Base
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "Data"
+# Fallback: if Data/ is not inside the project, look for it one level up (../Data)
+if not DATA_DIR.exists():
+    DATA_DIR = Path(__file__).resolve().parent.parent.parent / "Data"
 
 DDL = {
     "host_detail": """
@@ -37,8 +40,8 @@ DDL = {
     """,
     "mod_detail": """
         CREATE TABLE IF NOT EXISTS mod_detail (
-            mod VARCHAR(32) PRIMARY KEY,
-            type VARCHAR(16) NOT NULL,
+            `mod` VARCHAR(32) PRIMARY KEY,
+            `type` VARCHAR(16) NOT NULL,
             `desc` VARCHAR(128) NOT NULL,
             unit VARCHAR(32) NOT NULL,
             tag VARCHAR(64) NOT NULL,
@@ -50,14 +53,14 @@ DDL = {
             id BIGINT AUTO_INCREMENT PRIMARY KEY,
             ts BIGINT NOT NULL,
             hostid VARCHAR(32) NOT NULL,
-            type VARCHAR(16) NOT NULL,
-            mod VARCHAR(32) NOT NULL,
+            `type` VARCHAR(16) NOT NULL,
+            `mod` VARCHAR(32) NOT NULL,
             value DOUBLE NOT NULL,
             tag VARCHAR(64) NOT NULL,
             dt DATETIME GENERATED ALWAYS AS (FROM_UNIXTIME(ts/1000)) STORED,
             INDEX idx_disk_host_ts (hostid, ts),
             INDEX idx_disk_ts (ts),
-            INDEX idx_disk_mod (mod),
+            INDEX idx_disk_mod (`mod`),
             INDEX idx_disk_tag (tag)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     """,
@@ -66,14 +69,14 @@ DDL = {
             id BIGINT AUTO_INCREMENT PRIMARY KEY,
             ts BIGINT NOT NULL,
             hostid VARCHAR(32) NOT NULL,
-            type VARCHAR(16) NOT NULL,
-            mod VARCHAR(32) NOT NULL,
+            `type` VARCHAR(16) NOT NULL,
+            `mod` VARCHAR(32) NOT NULL,
             value DOUBLE NOT NULL,
             tag VARCHAR(64) NOT NULL,
             dt DATETIME GENERATED ALWAYS AS (FROM_UNIXTIME(ts/1000)) STORED,
             INDEX idx_pref_host_ts (hostid, ts),
             INDEX idx_pref_ts (ts),
-            INDEX idx_pref_mod (mod),
+            INDEX idx_pref_mod (`mod`),
             INDEX idx_pref_tag (tag)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     """,
@@ -128,7 +131,7 @@ def load_mods(engine):
         for r in rows:
             session.merge(ModDetail(
                 mod=r["mod"],
-                type=r["type"],
+                type_=r["type"],
                 desc=r["desc"],
                 unit=r["unit"],
                 tag=r["tag"],
@@ -144,8 +147,9 @@ def load_facts(engine, filename, model, label):
     with Session(engine) as session:
         for r in rows:
             batch.append(model(
+                ts=int(r["ts"]),
                 hostid=r["hostid"],
-                type=r["type"],
+                type_=r["type"],
                 mod=r["mod"],
                 value=float(r["value"]),
                 tag=r["tag"],

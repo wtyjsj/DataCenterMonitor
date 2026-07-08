@@ -37,10 +37,16 @@ DataCenter Monitor 是一套公开开源的数据中心运行监控可视化方�
 2. 进入项目根目录执行：
 
 ```bash
-docker compose up --build
+docker compose up --build -d
 ```
 
-3. 访问 http://localhost:8000 查看大屏
+3. 执行 ETL 导入数据：
+
+```bash
+docker compose exec backend python scripts/etl_to_mysql.py
+```
+
+4. 访问 http://localhost:8000 查看大屏
 
 ### 方式二：本地 Python 运行
 
@@ -48,6 +54,12 @@ docker compose up --build
 
 ```sql
 SOURCE scripts/init_db.sql;
+```
+
+或手动执行：
+```powershell
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS dc_monitor CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'dcuser'@'localhost' IDENTIFIED BY 'dcpass'; GRANT ALL PRIVILEGES ON dc_monitor.* TO 'dcuser'@'localhost'; FLUSH PRIVILEGES;"
+mysql -u dcuser -pdcpass dc_monitor < scripts/init_db.sql
 ```
 
 2. 安装 Python 依赖：
@@ -65,7 +77,7 @@ python scripts/etl_to_mysql.py
 4. 启动后端服务：
 
 ```bash
-cd backend && python main.py
+python -m backend.main
 ```
 
 5. 浏览器打开 http://localhost:8000
@@ -76,6 +88,43 @@ cd backend && python main.py
 |------|------|--------|
 | `DATABASE_URL` | MySQL 连接地址 | `mysql+pymysql://dcuser:dcpass@localhost:3306/dc_monitor` |
 | `PORT` | 服务端口 | `8000` |
+
+## Docker 容器管理
+
+```powershell
+# 查看运行状态
+docker compose ps
+
+# 查看日志
+docker compose logs -f
+
+# 进入 backend 容器
+docker compose exec backend bash
+
+# 进入 MySQL 容器
+docker compose exec mysql bash
+
+# 停止服务
+docker compose down
+
+# 停止并删除数据卷
+docker compose down -v
+```
+
+## 数据库连接信息
+
+| 配置项 | 值 |
+|--------|-----|
+| Host | localhost |
+| Port | 3306 |
+| User | dcuser |
+| Password | dcpass |
+| Database | dc_monitor |
+
+查看数据库：
+```powershell
+docker compose exec mysql mysql -u dcuser -pdcpass dc_monitor -e "SHOW TABLES;"
+```
 
 ## API 接口
 
@@ -150,6 +199,13 @@ cd backend && python main.py
 ## 数据维护约定
 
 > **重要**：除查看外，项目后续所有维护和扩展操作均不可修改 `Data/` 目录下的原始数据文件。如需新增指标或主机，请在数据库层面通过数据 ETL 或 API 扩展实现。
+
+### 更新数据
+
+```powershell
+# 将新 .dat 文件放入 Data/ 目录后，重新执行 ETL
+docker compose exec backend python scripts/etl_to_mysql.py --reset
+```
 
 ## 贡献指南
 
